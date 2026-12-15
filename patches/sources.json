@@ -1322,5 +1322,13 @@
     "license": "Original kernel file license retained",
     "scope": "Quiesce touch before panel disable and serialize deep sleep settling. Preserve normal resume at panel prepare.",
     "hardware_tested": false
+  },
+  "0296-tb522fu-start-dsi-video-at-kickoff.patch": {
+    "source": "TB522FU first kickoff register and stock video enable timing comparison",
+    "reference": "https://github.com/yeyebbc/tb522fu-debian/tree/9b24623f88fe384b1db8832f2946af12f48c3413",
+    "sha256": "9a139e9c405c1e4f6f856983d4bd9e0cdee0c60a5243df56783f9de7b7210b6d",
+    "license": "Original kernel file license retained",
+    "scope": "Keep Y900 video disabled through host setup and panel commands until first kickoff.",
+    "hardware_tested": false
   }
 }

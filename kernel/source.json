@@ -176,7 +176,8 @@
     "patches/0291-tb522fu-reclaim-unused-reserved-memory.patch",
     "patches/0292-sm8750-adreno-smmu-stock-interrupts.patch",
     "patches/0294-tb522fu-sun-ufs-phy-analog-pull-down.patch",
-    "patches/0295-nt36536-suspend-before-panel-disable.patch"
+    "patches/0295-nt36536-suspend-before-panel-disable.patch",
+    "patches/0296-tb522fu-start-dsi-video-at-kickoff.patch"
   ],
-  "patched_tree": "33c85c66b1583d4441ac3e506804d499040c97a6"
+  "patched_tree": "dc59f97e26a3d0c5a719a03e8f3d2992fd542d26"
 }

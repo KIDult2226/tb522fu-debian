@@ -1,0 +1,47 @@
+From: Codex <codex@localhost>
+Subject: [PATCH] drm/msm/dsi: Start Y900 video at the first kickoff
+
+On Y900 both bonded hosts already report VID_MODE_EN at the first
+kickoff. Leave video disabled across the post-sync controller reset
+and panel command transfers. Let the existing kickoff enable video
+after panel initialization and DSC PPS on each link. Preserve the
+initial lane and clock programming and command DMA scheduling.
+
+Signed-off-by: Codex <codex@localhost>
+---
+diff --git a/drivers/gpu/drm/msm/dsi/dsi_host.c b/drivers/gpu/drm/msm/dsi/dsi_host.c
+index 44233323c1571d90626e6f8752fe7f858ecdabf3..5e55a8954b36a4d94775b89811ecffc0b0bf041f 100644
+--- a/drivers/gpu/drm/msm/dsi/dsi_host.c
++++ b/drivers/gpu/drm/msm/dsi/dsi_host.c
+@@ -979,7 +979,8 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
+ 	dsi_write(msm_host, REG_DSI_CLK_CTRL, DSI_CLK_CTRL_ENABLE_CLKS);
+ 
+ 	data = DSI_CTRL_CLK_EN;
+-	if (flags & MIPI_DSI_MODE_VIDEO)
++	/* On Y900 the first kickoff starts both video engines after DSC PPS. */
++	if ((flags & MIPI_DSI_MODE_VIDEO) && !of_machine_is_compatible("lenovo,y900"))
+ 		data |= DSI_CTRL_VID_MODE_EN;
+ 
+ 	DBG("lane number=%d", msm_host->lanes);
+@@ -999,7 +1000,7 @@ static void dsi_ctrl_enable(struct msm_dsi_host *msm_host,
+ 	}
+ 
+ 	if (flags & MIPI_DSI_MODE_VIDEO) {
+-		/* Program video mode while the controller is still disabled. */
++		/* Program the lane and clock configuration before host enable. */
+ 		dsi_write(msm_host, REG_DSI_CTRL, data);
+ 		wmb();
+ 	}
+@@ -2648,11 +2649,7 @@ int msm_dsi_host_enable(struct mipi_dsi_host *host)
+ 	struct msm_dsi_host *msm_host = to_msm_dsi_host(host);
+ 	u32 ctrl = dsi_read(msm_host, REG_DSI_CTRL);
+ 
+-	/*
+-	 * The controller was enabled with VID_MODE_EN already set.  Keep that
+-	 * state here; command DMA scheduling is gated separately until the
+-	 * first kickoff is ready to consume video lines.
+-	 */
++	/* Preserve the video state selected at power-on until first kickoff. */
+ 	ctrl &= ~DSI_CTRL_CMD_MODE_EN;
+ 	ctrl |= DSI_CTRL_ENABLE;
+ 	dsi_write(msm_host, REG_DSI_CTRL, ctrl);
