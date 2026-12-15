@@ -6,9 +6,36 @@ Experimental native Linux port for the Lenovo Legion Y900 13 / TB522FU
 directions. This remains a development port with substantial peripheral work
 outstanding.
 
-**Display wake and unrestricted suspend remain unreliable.** CI78 is selected
-for the user's experimental offline testing; CI74 and CI44 remain rollback
-options. CI78 passed a full-driver platform callback test, then reset during
+## Suspend and display wake on CI121–CI123
+
+**CI122 is back on the test tablet. Native s2idle can still leave the screen
+black or restart the tablet.** The links below point to the tested branches.
+The kernel recipe on `main` is unchanged.
+
+- [CI121](https://github.com/yeyebbc/tb522fu-debian/tree/ci121-s2idle)
+  passed a short battery test with the system SS3 idle state excluded. A later
+  trial that disabled scanout and allowed MDSS runtime suspend ended in a
+  restart. No post-wake UBWC sample was recovered from that trial.
+- [CI122](https://github.com/yeyebbc/tb522fu-debian/actions/runs/49496923510)
+  moved touch suspend ahead of panel disable. No touch checksum errors were
+  logged in the connected screen cycle or the battery RTC test. The RTC woke
+  the same kernel after 20.254 seconds asleep, but only the backlight came on.
+  Three UBWC configuration values matched their pre-sleep readings. A separate
+  power-key suspend attempt ended in a reboot.
+- [CI123](https://github.com/yeyebbc/tb522fu-debian/actions/runs/49512621830)
+  deferred video enable until first kickoff. Both DSI controllers changed from
+  `0x171` to `0x173` after DSC PPS. FIFO errors began within a millisecond of
+  the second transition and the screen stayed black on cold boot. No suspend
+  was attempted. Restoring CI122 brought back a clear login screen.
+
+On stock Android 17, both display PM resume callbacks during one screen-off
+interval reported no saved atomic state. Display setup followed task thaw on
+the final power-key wake. The late video-enable calls did not establish the
+earlier hardware bit values. Do not install CI123 as a wake fix.
+
+## Earlier display and suspend tests
+
+CI78 passed a full-driver platform callback test, then reset during
 real unrestricted suspend-to-idle. The missing system SS3 reference is still a
 diagnostic, not an accepted sleep policy or a fix.
 
