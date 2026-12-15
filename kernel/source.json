@@ -175,7 +175,8 @@
     "patches/0290-q6apm-wait-for-dsp-readiness.patch",
     "patches/0291-tb522fu-reclaim-unused-reserved-memory.patch",
     "patches/0292-sm8750-adreno-smmu-stock-interrupts.patch",
-    "patches/0294-tb522fu-sun-ufs-phy-analog-pull-down.patch"
+    "patches/0294-tb522fu-sun-ufs-phy-analog-pull-down.patch",
+    "patches/0295-nt36536-suspend-before-panel-disable.patch"
   ],
-  "patched_tree": "e5701109172c0eb7ab77be93036faa9be35b7cba"
+  "patched_tree": "33c85c66b1583d4441ac3e506804d499040c97a6"
 }

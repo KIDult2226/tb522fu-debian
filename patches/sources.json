@@ -1314,5 +1314,13 @@
     "license": "Original GPL-2.0/BSD-3-Clause kernel file licenses retained",
     "scope": "Drop unreferenced dynamic firmware-allocation-* FDT reservations (542 MiB) and reclaim unused HLOS-owned mpss, oem-vm, trust-ui-vm, and qdss regions (422 MiB) while keeping boot splash framebuffer@fc800000 and all firmware carveouts outside /memory.",
     "hardware_tested": false
+  },
+  "0295-nt36536-suspend-before-panel-disable.patch": {
+    "source": "TB522FU NT36536 shutdown timing and stock panel notification audit",
+    "reference": "https://github.com/yeyebbc/tb522fu-debian/tree/48cd91578ddaf8a1f94a8913922491a5af1c9d06",
+    "sha256": "7e2639db88c12b180b39c737e688c754f8657c27e360b524592606d94eac5962",
+    "license": "Original kernel file license retained",
+    "scope": "Quiesce touch before panel disable and serialize deep sleep settling. Preserve normal resume at panel prepare.",
+    "hardware_tested": false
   }
 }

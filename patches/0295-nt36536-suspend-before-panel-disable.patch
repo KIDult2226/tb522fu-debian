@@ -1,0 +1,118 @@
+From: Codex <codex@localhost>
+Subject: [PATCH] input: touchscreen: Suspend NT36536 before panel disable
+
+The BOE panel starts its sleep sequence in disable. Waiting for unprepare
+leaves touch reporting enabled during that sequence. Quiesce the follower
+before Display Off and hold the touch lock through the existing deep sleep
+settling interval. Keep the gesture path's delay after input release.
+
+Keep the normal resume at prepare. Pair disable-only cycles with enable
+and handle unprepare after failed enable. Ignore duplicate notifications
+within each transition so firmware work is queued only once.
+
+Signed-off-by: Codex <codex@localhost>
+---
+diff --git a/drivers/input/touchscreen/nt36536/nt36536.c b/drivers/input/touchscreen/nt36536/nt36536.c
+index 2915b011f64239e8e2c0a7eee0249e27c6918d3b..9c050cea0231f39a823ad3aad26282ca0c818b10 100644
+--- a/drivers/input/touchscreen/nt36536/nt36536.c
++++ b/drivers/input/touchscreen/nt36536/nt36536.c
+@@ -1911,7 +1911,7 @@ static void nvt_ts_shutdown(struct spi_device *client)
+ static int32_t nvt_ts_suspend(struct device *dev)
+ {
+ 	uint8_t buf[4] = {0};
+-	bool was_awake;
++	bool was_awake, gesture;
+ #if MT_PROTOCOL_B
+ 	uint32_t i = 0;
+ #endif
+@@ -1952,7 +1952,8 @@ static int32_t nvt_ts_suspend(struct device *dev)
+ 		__nvt_set_pen_state(true);
+ 	}
+ 
+-	if (ts->db_wakeup) {
++	gesture = ts->db_wakeup;
++	if (gesture) {
+ 		/*---write command to enter "wakeup gesture mode"---*/
+ 		/*DoubleClick wakeup CMD was sent by display to meet timing*/
+ 		/*
+@@ -1963,13 +1964,15 @@ static int32_t nvt_ts_suspend(struct device *dev)
+ 		enable_irq_wake(ts->client->irq);
+ 
+ 		NVT_LOG("Enabled touch wakeup gesture\n");
++		nvt_set_touch_awake_state(ts, false);
+ 	} else {
+-		/*---write command to enter "deep sleep mode"---*/
++		/* Keep the shared controller idle until deep sleep settles. */
++		nvt_set_touch_awake_state(ts, false);
+ 		buf[0] = EVENT_MAP_HOST_CMD;
+ 		buf[1] = 0x11;
+ 		CTP_SPI_WRITE(ts->client, buf, 2);
++		msleep(50);
+ 	}
+-	nvt_set_touch_awake_state(ts, false);
+ 
+ 	mutex_unlock(&ts->lock);
+ 
+@@ -1988,7 +1991,8 @@ static int32_t nvt_ts_suspend(struct device *dev)
+ #endif
+ 	input_sync(ts->input_dev);
+ 
+-	msleep(50);
++	if (gesture)
++		msleep(50);
+ 	/* release pen event */
+ 	release_pen_event();
+ 	if (likely(ts->ic_state == NVT_IC_SUSPEND_IN))
+@@ -2184,6 +2188,11 @@ static int panel_prepared(struct drm_panel_follower *follower)
+ 	bool queue_resume;
+ 
+ 	spin_lock_irqsave(&ts->lifecycle_lock, flags);
++	/* Enable can follow disable without an intervening prepare. */
++	if (ts->panel_on) {
++		spin_unlock_irqrestore(&ts->lifecycle_lock, flags);
++		return 0;
++	}
+ 	ts->panel_on = true;
+ 	queue_resume = ts->resources_ready && !ts->stopping;
+ 	spin_unlock_irqrestore(&ts->lifecycle_lock, flags);
+@@ -2196,7 +2205,7 @@ static int panel_prepared(struct drm_panel_follower *follower)
+ 	return 0;
+ }
+ 
+-static int panel_unpreparing(struct drm_panel_follower *follower)
++static int panel_disabling(struct drm_panel_follower *follower)
+ {
+ 	struct nvt_ts_data *ts = container_of(follower, struct nvt_ts_data,
+ 					       panel_follower);
+@@ -2204,13 +2213,17 @@ static int panel_unpreparing(struct drm_panel_follower *follower)
+ 	bool resources_ready;
+ 
+ 	spin_lock_irqsave(&ts->lifecycle_lock, flags);
++	if (!ts->panel_on) {
++		spin_unlock_irqrestore(&ts->lifecycle_lock, flags);
++		return 0;
++	}
+ 	ts->panel_on = false;
+ 	resources_ready = ts->resources_ready;
+ 	spin_unlock_irqrestore(&ts->lifecycle_lock, flags);
+ 
+-	NVT_LOG("panel unpreparing\n");
++	NVT_LOG("panel disabling\n");
+ 
+-	/* The callback is the barrier before the panel's physical reset. */
++	/* Drain any firmware transfer before the panel sends Display Off. */
+ 	if (ts->event_wq)
+ 		cancel_work_sync(&ts->resume_work);
+ 
+@@ -2221,7 +2234,10 @@ static int panel_unpreparing(struct drm_panel_follower *follower)
+ 
+ static struct drm_panel_follower_funcs nt36536_panel_follower_funcs = {
+ 	.panel_prepared = panel_prepared,
+-	.panel_unpreparing = panel_unpreparing,
++	.panel_enabled = panel_prepared,
++	.panel_disabling = panel_disabling,
++	/* A failed panel enable can go straight from prepare to unprepare. */
++	.panel_unpreparing = panel_disabling,
+ };
+ 
+ /*
