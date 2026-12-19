@@ -133,8 +133,8 @@ index 84025eace70c..e5d8aa63004d 100644
 +		#sound-dai-cells = <0>;
 +		reset-gpios = <&tlmm 120 GPIO_ACTIVE_LOW>;
 +		awinic,audio-channel = <0>;
-+		/* At least 24 dB below stock tuning until DSP protection exists. */
-+		awinic,maximum-volume = <767>;
++		/* 1023: verified high target; ACF monitor + speaker_group gate raw 0xc016. */
++		awinic,maximum-volume = <1023>;
 +		firmware-name = "qcom/sm8750/lenovo/tb522fu/aw88461_acf.bin";
 +		sound-name-prefix = "Spkr0";
 +	};
@@ -145,8 +145,8 @@ index 84025eace70c..e5d8aa63004d 100644
 +		#sound-dai-cells = <0>;
 +		reset-gpios = <&tlmm 120 GPIO_ACTIVE_LOW>;
 +		awinic,audio-channel = <2>;
-+		/* At least 24 dB below stock tuning until DSP protection exists. */
-+		awinic,maximum-volume = <767>;
++		/* 1023: verified high target; ACF monitor + speaker_group gate raw 0xc016. */
++		awinic,maximum-volume = <1023>;
 +		firmware-name = "qcom/sm8750/lenovo/tb522fu/aw88461_acf.bin";
 +		sound-name-prefix = "Spkr2";
 +	};
@@ -157,8 +157,8 @@ index 84025eace70c..e5d8aa63004d 100644
 +		#sound-dai-cells = <0>;
 +		reset-gpios = <&tlmm 120 GPIO_ACTIVE_LOW>;
 +		awinic,audio-channel = <4>;
-+		/* At least 24 dB below stock tuning until DSP protection exists. */
-+		awinic,maximum-volume = <767>;
++		/* 1023: verified high target; ACF monitor + speaker_group gate raw 0xc016. */
++		awinic,maximum-volume = <1023>;
 +		firmware-name = "qcom/sm8750/lenovo/tb522fu/aw88461_acf.bin";
 +		sound-name-prefix = "Spkr4";
 +	};
@@ -173,8 +173,8 @@ index 84025eace70c..e5d8aa63004d 100644
 +		#sound-dai-cells = <0>;
 +		reset-gpios = <&tlmm 120 GPIO_ACTIVE_LOW>;
 +		awinic,audio-channel = <5>;
-+		/* At least 24 dB below stock tuning until DSP protection exists. */
-+		awinic,maximum-volume = <767>;
++		/* 1023: verified high target; ACF monitor + speaker_group gate raw 0xc016. */
++		awinic,maximum-volume = <1023>;
 +		firmware-name = "qcom/sm8750/lenovo/tb522fu/aw88461_acf.bin";
 +		sound-name-prefix = "Spkr5";
 +	};
@@ -185,8 +185,8 @@ index 84025eace70c..e5d8aa63004d 100644
 +		#sound-dai-cells = <0>;
 +		reset-gpios = <&tlmm 120 GPIO_ACTIVE_LOW>;
 +		awinic,audio-channel = <1>;
-+		/* At least 24 dB below stock tuning until DSP protection exists. */
-+		awinic,maximum-volume = <767>;
++		/* 1023: verified high target; ACF monitor + speaker_group gate raw 0xc016. */
++		awinic,maximum-volume = <1023>;
 +		firmware-name = "qcom/sm8750/lenovo/tb522fu/aw88461_acf.bin";
 +		sound-name-prefix = "Spkr1";
 +	};
@@ -197,8 +197,8 @@ index 84025eace70c..e5d8aa63004d 100644
 +		#sound-dai-cells = <0>;
 +		reset-gpios = <&tlmm 120 GPIO_ACTIVE_LOW>;
 +		awinic,audio-channel = <3>;
-+		/* At least 24 dB below stock tuning until DSP protection exists. */
-+		awinic,maximum-volume = <767>;
++		/* 1023: verified high target; ACF monitor + speaker_group gate raw 0xc016. */
++		awinic,maximum-volume = <1023>;
 +		firmware-name = "qcom/sm8750/lenovo/tb522fu/aw88461_acf.bin";
 +		sound-name-prefix = "Spkr3";
 +	};
